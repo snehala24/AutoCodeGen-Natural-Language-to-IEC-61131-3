@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCodeGen - IEC 61131-3 Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="script.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f172a; --card:#111827; --text:#e5e7eb; --muted:#9ca3af; --accent:#22c55e; --border:#1f2937; }
+        *{ box-sizing:border-box }
+        body{ margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial; background:linear-gradient(180deg,#0b1220,#0f172a); color:var(--text) }
+        header{ padding:24px 16px; border-bottom:1px solid var(--border); background:rgba(17,24,39,.6); position:sticky; top:0; backdrop-filter: blur(8px) }
+        .container{ max-width:1100px; margin:0 auto; padding:24px 16px }
+        .row{ display:grid; grid-template-columns:1fr; gap:16px }
+        @media(min-width:960px){ .row{ grid-template-columns:480px 1fr } }
+        .card{ background:linear-gradient(180deg,#0f172a,#0b1220); border:1px solid var(--border); border-radius:12px; padding:16px }
+        .stack{ display:flex; flex-direction:column; gap:12px }
+        label{ font-size:12px; color:var(--muted) }
+        input, textarea, button{ font:inherit }
+        textarea{ width:100%; min-height:160px; padding:12px; background:#0b1020; color:var(--text); border:1px solid var(--border); border-radius:8px; resize:vertical }
+        button{ background:var(--accent); color:#04110a; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600 }
+        button.secondary{ background:#0b1020; color:var(--text); border:1px solid var(--border) }
+        .actions{ display:flex; gap:8px; flex-wrap:wrap }
+        .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:12px }
+        pre{ margin:0; white-space:pre-wrap; word-break:break-word }
+        .pill{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--border); border-radius:999px; color:var(--muted); font-size:12px }
+        .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
+        .muted{ color:var(--muted) }
+        .small{ font-size:12px }
+    </style>
+    <script>
+        window.BACKEND = { baseUrl: 'http://127.0.0.1:5000' };
+    </script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+                <div style="display:flex; align-items:center; gap:10px">
+                    <div style="width:10px; height:10px; border-radius:50%; background:var(--accent)"></div>
+                    <strong>AutoCodeGen</strong>
+                    <span class="pill small">IEC 61131-3</span>
+                </div>
+                <div class="muted small">RAG + LLM → Structured Text</div>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div class="row">
+            <section class="card stack">
+                <div class="stack">
+                    <label for="query">Enter your requirement</label>
+                    <textarea id="query" placeholder="e.g., Turn on a motor if temperature > 100C, with E-Stop and fault interlocks."></textarea>
+                    <div class="actions">
+                        <button id="btnAsk">Generate ST Code</button>
+                        <button id="btnIndex" class="secondary">Build Index</button>
+                        <button id="btnHealth" class="secondary">Check Backend</button>
+                    </div>
+                    <div id="status" class="muted small"></div>
+                </div>
+            </section>
+
+            <section class="stack">
+                <div class="card">
+                    <div style="display:flex; align-items:center; justify-content:space-between">
+                        <strong>Validation</strong>
+                        <span id="elapsed" class="muted small"></span>
+                    </div>
+                    <div id="validation" class="mono small muted" style="margin-top:8px"></div>
+                </div>
+
+                <div class="card">
+                    <strong>Generated Structured Text</strong>
+                    <pre id="code" class="mono" style="margin-top:8px"></pre>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
+
+

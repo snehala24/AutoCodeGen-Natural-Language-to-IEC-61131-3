@@ -47,6 +47,20 @@ GROQ_MODEL=llama-3.3-70b-versatile
 GROQ_API_BASE=https://api.groq.com/openai/v1
 ```
 
+### Run the Web App
+
+1. Set environment (optional) and install deps as above.
+2. Start the backend server:
+```bash
+python -m flask --app src run --host 0.0.0.0 --port 5000
+```
+3. Open `web/index.html` in your browser (double-click or via a local server).
+
+Backend endpoints:
+- `GET /health` → simple health check
+- `POST /api/index` → builds the vector index from PDFs/YouTube/Web
+- `POST /api/ask` with JSON `{ "query": "..." }` → returns retrieved chunks, validation summary, and generated code
+
 ### Usage
 
 Generate Structured Text code from natural language:
@@ -54,6 +68,10 @@ Generate Structured Text code from natural language:
 ```bash
 python -m src.cli ask "Generate Structured Text code to turn on a motor if temperature > 100C, with E-Stop and fault interlocks."
 ```
+
+Or use the web UI:
+1) Call `POST /api/index` once to build the index.
+2) Enter your prompt and submit; results will display retrieved chunks, validation, and code.
 
 ## Project Structure
 
@@ -63,7 +81,8 @@ src/
 ├── config.py           # Configuration management
 ├── llm_integration.py  # LLM API integration
 ├── rag_pipeline.py     # RAG pipeline implementation
-└── validation.py       # IEC 61131-3 validation
+├── iec_validation.py   # IEC 61131-3 validation
+└── __init__.py         # Flask app (backend)
 ```
 
 ## Configuration
@@ -105,3 +124,18 @@ END_PROGRAM
 ## Support
 
 For questions and support, please open an issue on GitHub.
+
+## Local Run (Windows quick steps)
+
+1. Create venv and install:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+```
+2. Start backend:
+```powershell
+$env:FLASK_APP = "src"
+python -m flask run --host 127.0.0.1 --port 5000
+```
+3. Open the UI: double-click `web/index.html` and use the buttons. First click "Build Index", then "Generate ST Code".
