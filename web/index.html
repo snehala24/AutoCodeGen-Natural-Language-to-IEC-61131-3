@@ -42,7 +42,7 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
                 <div style="display:flex; align-items:center; gap:10px">
                     <div style="width:10px; height:10px; border-radius:50%; background:var(--accent)"></div>
-                    <strong>AutoCodeGen</strong>
+                    <strong style="font-size:24px">AutoCodeGen</strong>
                     <span class="pill small">IEC 61131-3</span>
                 </div>
                 <div class="muted small">RAG + LLM → Structured Text</div>
@@ -56,9 +56,7 @@
                     <label for="query">Enter your requirement</label>
                     <textarea id="query" placeholder="e.g., Turn on a motor if temperature > 100C, with E-Stop and fault interlocks."></textarea>
                     <div class="actions">
-                        <button id="btnAsk">Generate ST Code</button>
-                        <button id="btnIndex" class="secondary">Build Index</button>
-                        <button id="btnHealth" class="secondary">Check Backend</button>
+                        <button id="btnAsk">GENERATE ST CODE</button>
                     </div>
                     <div id="status" class="muted small"></div>
                 </div>
@@ -76,6 +74,17 @@
                 <div class="card">
                     <strong>Generated Structured Text</strong>
                     <pre id="code" class="mono" style="margin-top:8px"></pre>
+                </div>
+
+                <div class="card">
+                    <div class="stack">
+                        <label for="conversation">Ask about the code (e.g., "Is this code correct?", "Fix any syntax errors")</label>
+                        <textarea id="conversation" placeholder="Ask questions about the generated code or request corrections..." style="min-height:80px"></textarea>
+                        <div class="actions">
+                            <button id="btnConversation">ASK ABOUT CODE</button>
+                        </div>
+                    </div>
+                    <div id="conversationResponse" class="mono small" style="margin-top:12px; padding:8px; background:#0b1020; border-radius:4px; border:1px solid var(--border)"></div>
                 </div>
             </section>
         </div>

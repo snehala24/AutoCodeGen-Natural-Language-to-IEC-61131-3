@@ -14,18 +14,7 @@ function setText(id, text) { const el = document.getElementById(id); if (el) el.
 function setHTML(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html || ''; }
 function escapeHtml(s){ return (s||'').replace(/[&<>]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c])); }
 
-async function onHealth(){
-  setText('status', 'Checking backend...');
-  const res = await api('/health');
-  setText('status', res.ok ? 'Backend OK' : `Backend error (${res.status})`);
-}
-
-async function onIndex(){
-  setText('status', 'Building index (this can take a while)...');
-  const res = await api('/api/index', { method: 'POST' });
-  if (res.ok) setText('status', `Index built: ${res.data?.chunks||0} chunks`);
-  else setText('status', `Index error (${res.status})`);
-}
+// Removed onHealth and onIndex functions as per requirements
 
 async function onAsk(){
   const q = document.getElementById('query').value.trim();
@@ -42,10 +31,41 @@ async function onAsk(){
   setText('status', 'Done');
 }
 
+async function onConversation(){
+  const code = document.getElementById('code').textContent.trim();
+  const question = document.getElementById('conversation').value.trim();
+  
+  if (!code) { setText('conversationResponse', 'Please generate code first.'); return; }
+  if (!question) { setText('conversationResponse', 'Please enter a question.'); return; }
+  
+  setText('conversationResponse', 'Analyzing code...');
+  
+  const res = await api('/api/conversation', { 
+    method: 'POST', 
+    body: { code: code, question: question } 
+  });
+  
+  if (!res.ok) { 
+    setText('conversationResponse', `Error (${res.status}): ${res.data?.error || 'Unknown error'}`); 
+    return; 
+  }
+  
+  const r = res.data || {};
+  let response = r.analysis || 'No analysis available';
+  
+  // If there are errors, highlight them
+  if (r.has_errors) {
+    response = `⚠️ Issues found in code:\n\n${response}`;
+  } else {
+    response = `✅ Code analysis:\n\n${response}`;
+  }
+  
+  setText('conversationResponse', response);
+}
+
 window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('btnHealth').addEventListener('click', onHealth);
-  document.getElementById('btnIndex').addEventListener('click', onIndex);
   document.getElementById('btnAsk').addEventListener('click', onAsk);
+  document.getElementById('btnConversation').addEventListener('click', onConversation);
 });
 
 

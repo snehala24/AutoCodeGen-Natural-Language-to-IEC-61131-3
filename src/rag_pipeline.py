@@ -505,3 +505,58 @@ class RAGPipeline:
             for_line_count -= 1
         
         return '\n'.join(corrected_lines)
+    
+    def conversational_analysis(self, code: str, question: str) -> Dict:
+        """Analyze and correct code based on conversational questions."""
+        # Build a specialized prompt for code analysis and correction
+        system_prompt = dedent("""
+        You are an expert IEC 61131-3 Structured Text code reviewer and corrector.
+        
+        Your task is to:
+        1. Analyze the provided Structured Text code for syntax errors, logic issues, and IEC compliance
+        2. Answer questions about the code's correctness
+        3. Provide corrected code if errors are found
+        4. Explain what was wrong and how it was fixed
+        
+        CRITICAL REQUIREMENTS:
+        - Always check for proper PROGRAM/END_PROGRAM structure
+        - Verify VAR/END_VAR blocks are correct
+        - Ensure all assignment statements end with semicolons
+        - Check for proper indentation (4 spaces)
+        - Validate safety logic (E-Stop, fault handling)
+        - Ensure proper data type declarations
+        - Check for balanced control structures (IF/END_IF, CASE/END_CASE, etc.)
+        
+        RESPONSE FORMAT:
+        - First, answer the question directly
+        - If errors are found, provide the corrected code
+        - Explain what was wrong and how it was fixed
+        - If no errors, confirm the code is correct
+        
+        Be thorough but concise in your analysis.
+        """).strip()
+        
+        user_prompt = f"""
+        Code to analyze:
+        ```
+        {code}
+        ```
+        
+        Question: {question}
+        
+        Please analyze this code and answer the question. If there are any syntax errors or issues, provide the corrected code.
+        """
+        
+        # Get LLM response
+        answer = self.llm.generate(prompt=user_prompt, system=system_prompt)
+        
+        # Run validation on the original code
+        validation = iec_adherence_summary(code)
+        
+        return {
+            "question": question,
+            "original_code": code,
+            "analysis": answer,
+            "validation": validation,
+            "has_errors": "error" in validation.lower() or "issue" in validation.lower()
+        }
